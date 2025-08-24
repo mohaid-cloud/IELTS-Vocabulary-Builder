@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IELTS Vocabulary Builder</title>
+  <meta name="description" content="Type any word or sentence to get definitions, examples, a related paragraph, synonyms, word family, collocations and more. Uses free public APIs only."/>
+  <link rel="preconnect" href="https://api.dictionaryapi.dev">
+  <link rel="preconnect" href="https://api.datamuse.com">
+  <link rel="preconnect" href="https://en.wikipedia.org">
+  <style>
+    :root{
+      --primary:#0ea5a3; /* teal/green vibe */
+      --primary-700:#0c8b88;
+      --bg:#0b1220;
+      --card:#111827;
+      --text:#e5f2f2;
+      --muted:#9db6b6;
+      --accent:#22d3ee;
+      --danger:#ef4444;
+      --ok:#10b981;
+      --ring: 0 0 0 3px rgba(34,211,238,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+        font-family: ui-sans-serif, 
+            system-ui, 
+            -apple-system, 
+            Segoe UI, 
+            Roboto,
+            "Helvetica Neue",
+            Arial, 
+            "Noto Sans", 
+            "Apple Color Emoji",
+            "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, #0b2c2c 0%, var(--bg) 40%);
+      color:var(--text);
+    }
+    .container{
+                max-width:1100px; 
+                margin:0 auto;
+                padding:24px
+    }
+    header{
+        display:flex; 
+        gap:16px;
+        align-items:center; 
+        justify-content:space-between; 
+        flex-wrap:wrap}
+    .brand{
+        display:flex;
+           gap:12px; 
+        align-items:center
+    }
+    .logo{
+        width:40px; 
+        height:40px; 
+        border-radius:12px; 
+        background:linear-gradient(135deg, var(--primary), var(--accent)); 
+        box-shadow:0 6px 16px rgba(34,211,238,.3)
+    }
+    h1{
+        font-size:1.4rem; 
+        margin:0
+    }
+    .pill{
+        font-size:.8rem;
+        color:#083a3a;
+        background:#a7f3d0;
+        padding:4px 10px;
+        border-radius:999px;
+        font-weight:700}
+    .grid{
+        display:grid;
+          gap:16px
+         }
+    @media(min-width:900px){
+      .grid{
+          grid-template-columns: 1.2fr .8fr
+      }
+    }
+    .card{
+        background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+        border:1px solid rgba(255,255,255,.08);
+        border-radius:16px; 
+        padding:18px; 
+        box-shadow:0 30px 60px rgba(0,0,0,.35); 
+        backdrop-filter: blur(6px)}
+    .card h2{
+             margin:0 0 10px; 
+             font-size:1.1rem
+            }
+    .searchbar{
+        display:flex;
+        gap:10px;
+        align-items:center
+    }
+    .searchbar input{
+      flex:1;
+        padding:14px 14px;
+        border-radius:12px; 
+        border:1px solid rgba(255,255,255,.15);
+        background:#0b1424; 
+        color:var(--text);
+        outline:none; 
+        transition:.2s;
+        font-size:1rem
+    }
+    .searchbar input:focus{
+        box-shadow: var(--ring);
+        border-color: var(--accent)
+    }
+    .btn{
+      padding:12px 14px; 
+      border-radius:12px; 
+      border:1px solid rgba(255,255,255,.15); 
+      background:linear-gradient(180deg, var(--primary), var(--primary-700)); 
+      color:white; 
+      font-weight:700; 
+      cursor:pointer;
+       transition:.15s;
+        box-shadow:0 8px 18px rgba(14,165,163,.35)
+      }
+    .btn:active{
+      transform:translateY(1px)
+    }
+    .btn.secondary{
+      background:#0b1424; 
+      border-color:rgba(255,255,255,.12)
+    }
+    .btn.ghost{
+      background:transparent;
+       border-color:rgba(255,255,255,.15)
+      }
+    .small{
+      font-size:.85rem
+    }
+    .muted{
+      color:var(--muted)
+    }
+    .row{
+      display:flex; gap:10px;
+       flex-wrap:wrap
+    }
+    .kpis{
+      display:grid;
+       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); 
+       gap:12px
+      }
+    .kpi{
+      background:#0b1424; 
+      border:1px dashed rgba(34,211,238,.25); 
+      padding:12px;
+      border-radius:12px
+    }
+    .tag{
+      display:inline-flex; 
+      align-items:center; 
+      gap:6px; 
+      padding:6px 10px; 
+      border-radius:999px;
+      background:#0b1424; 
+      border:1px solid rgba(255,255,255,.12); 
+      margin:4px 6px 0 0
+    }
+    .chips{display:flex;
+       flex-wrap:wrap
+      }
+    .divider{
+      height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); margin:12px 0}
+    .result h3{
+    margin:12px 0 4px;
+  }
+    .result p{line-height:1.7}
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .fade-in{animation: fade .35s ease-out both}
+    @keyframes fade{
+      from{opacity:0; 
+      transform: translateY(6px)} 
+      to{opacity:1; transform:none}
+    }
+    .spin{
+       width:16px;
+       height:16px;
+       border:2px solid rgba(255,255,255,.25); 
+       border-top-color:white; border-radius:50%; display:inline-block;
+       animation: s .8s linear infinite; vertical-align:-3px}
+    @keyframes s{to{transform:rotate(1turn)}}
+    .section-title{
+      display:flex;
+      align-items:center;
+       gap:8px
+    }
+    .section-title .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%; 
+      background:var(--accent); 
+      box-shadow:0 0 16px var(--accent)}
+    details{
+      border:1px solid rgba(255,255,255,.12); 
+      border-radius:12px;
+      padding:10px 12px; 
+      background:#0b1424}
+    summary{cursor:pointer; font-weight:700}
+    .sessionbar{
+      display:flex; 
+      gap:8px; 
+      flex-wrap:wrap
+    }
+    .sessionbar input{
+      min-width:160px
+    }
+    .list{
+      display:grid;
+       gap:10px
+      }
+    .list .item{
+      display:flex; 
+      gap:10px; 
+      justify-content:space-between; 
+      align-items:center;
+      background:#0b1424; 
+      border:1px solid rgba(255,255,255,.1);
+      padding:10px 12px;
+      border-radius:12px
+    }
+    .link{color:#7dd3fc; text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>IELTS Vocabulary Builder</h1>
+        </div>
+      </div>
+      <div class="row">
+        <button id="exportBtn" class="btn secondary small" title="Export your study data">Export</button>
+        <button id="importBtn" class="btn secondary small" title="Import a saved JSON file">Import</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="card fade-in">
+        <div class="section-title"><span class="dot"></span><h2 style="margin:0">Look up • Learn • Listen</h2></div>
+        <div class="searchbar" style="margin-top:10px">
+          <input id="query" placeholder="Type a word or paste a sentence… (e.g., mitigate | The policy aims to mitigate risks.)" autocomplete="off"/>
+          <button id="go" class="btn">Go</button>
+          <button id="clear" class="btn ghost" title="Clear">Clear</button>
+        </div>
+        <div class="row small muted" style="margin-top:8px">
+          <span>Tip: Select text in results to hear it 🔉</span>
+        </div>
+        <div class="divider"></div>
+
+        <div id="status" class="small muted"></div>
+        <div id="results" class="result"></div>
+      </section>
+
+      <aside class="card fade-in">
+        <h2 style="margin-top:0">Voice & Playback</h2>
+        <div class="list">
+          <div>
+            <div class="small muted">Voice</div>
+            <select id="voice"></select>
+          </div>
+          <div class="row">
+            <label class="small muted">Rate <input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+            <label class="small muted">Pitch <input id="pitch" type="range" min="0" max="2" step="0.05" value="1"></label>
+          </div>
+          <div class="row">
+            <button id="speakBtn" class="btn">Play</button>
+            <button id="stopBtn" class="btn secondary">Stop</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h2>Study Sessions</h2>
+        <div class="sessionbar">
+          <input id="sessionName" placeholder="New session name"/>
+          <button id="addSession" class="btn">Add</button>
+          <button id="delSession" class="btn secondary">Remove</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="sessions" style="flex:1"></select>
+          <button id="saveToSession" class="btn small">Save Result</button>
+        </div>
+        <div id="sessionList" class="list" style="margin-top:10px"></div>
+
+        <div class="divider"></div>
+        <details>
+          <summary>📋 Advanced Prompt (copy & reuse)</summary>
+          <pre class="mono small" style="white-space:pre-wrap; margin:10px 0 0">
+You are an IELTS Vocabulary Tutor. When I give you a WORD or a SENTENCE:
+1) Detect language; if not English, translate to English briefly.
+2) For a WORD: provide
+   - Part(s) of speech + IPA + stress pattern
+   - Concise, student-friendly definition (B1/B2 first), then academic definition
+   - 3 simple examples + 2 advanced examplesl
+   - 6 synonyms (graded by formality) + 3 antonyms
+   - Word family (noun/verb/adj/adv + derivatives)
+   - Collocations and common patterns (e.g., "mitigate risk", "highly resilient")
+   - IELTS usage note (where it fits: Task 1, Task 2, Speaking)
+   - Mini-gap exercise (3 items) with answers hidden under a toggle
+   - A 120–160 word related paragraph using the word 2–3× naturally
+3) For a SENTENCE: paraphrase into Band 6, 7, and 8 versions; explain tone/register.
+4) Keep it compact, use bullet sections, and **bold the target word** wherever used.
+          </pre>
+        </details>
+      </aside>
+    </div>
+
+    <section class="card fade-in" style="margin-top:16px">
+      <div class="section-title"><span class="dot"></span><h2 style="margin:0">Made by Mohaid</h2></div>
+    </section>
+  </div>
+
+  <script>
+    // ===== Utilities =====
+    const $ = s => document.querySelector(s);
+    const statusEl = $('#status');
+    const resultsEl = $('#results');
+    const queryEl = $('#query');
+
+    const setStatus = (msg, spinning=false)=>{
+      statusEl.innerHTML = spinning ? `<span class="spin"></span> ${msg}` : msg;
+    }
+
+    const isSentence = (text)=> /\w[\s\S]*\s+\w/.test(text.trim()) && text.trim().split(/\s+/).length>1;
+
+    const html = (strings, ...vals) => strings.map((s,i)=>s + (vals[i]??'')).join('');
+
+    const strip = (s)=> s.replace(/<[^>]+>/g, '');
+
+    const debounce = (fn, ms=400)=>{let t; return (...a)=>{clearTimeout(t); t=setTimeout(()=>fn(...a), ms)}};
+
+    // ===== Text-to-Speech =====
+    const voiceSel = $('#voice');
+    const rate = $('#rate');
+    const pitch = $('#pitch');
+    let voices=[];
+
+    function loadVoices(){
+      voices = window.speechSynthesis.getVoices();
+      voiceSel.innerHTML = voices.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+    }
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+
+    function speak(text){
+      if(!text) return;
+      const u = new SpeechSynthesisUtterance(text);
+      const idx = +voiceSel.value || 0;
+      if(voices[idx]) u.voice = voices[idx];
+      u.rate = +rate.value; u.pitch = +pitch.value;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    $('#speakBtn').onclick = ()=>{
+      const selected = window.getSelection()?.toString() || resultsEl.innerText.slice(0, 600);
+      speak(selected);
+    }
+    $('#stopBtn').onclick = ()=> speechSynthesis.cancel();
+
+    // ===== Free APIs =====
+    async function fetchDictionary(word){
+      const url = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('No entry found');
+      return res.json();
+    }
+
+    async function fetchDatamuse(q, params=''){
+      const url = `https://api.datamuse.com/words?${params}&max=12&md=sp`;
+      const res = await fetch(url.replace('?', `?sp=${encodeURIComponent(q)}&`));
+      return res.json();
+    }
+
+    async function fetchSynAnt(word){
+      const syn = await fetch(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(word)}&max=12`).then(r=>r.json());
+      const ant = await fetch(`https://api.datamuse.com/words?rel_ant=${encodeURIComponent(word)}&max=12`).then(r=>r.json());
+      return {syn, ant};
+    }
+
+    async function fetchCollocations(word){
+      // Datamuse "rel_jjb" (adjectives used to describe), "rel_jja" (nouns described by adj), "rel_trg" (words strongly associated)
+      const [jjb, trg] = await Promise.all([
+        fetch(`https://api.datamuse.com/words?rel_jjb=${encodeURIComponent(word)}&max=8`).then(r=>r.json()),
+        fetch(`https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=10`).then(r=>r.json())
+      ]);
+      return {jjb, trg};
+    }
+
+    async function fetchWikipedia(term){
+      const title = encodeURIComponent(term.trim());
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${title}`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('No wiki');
+      return res.json();
+    }
+
+    // ===== Rendering =====
+    function renderEntry({word, phonetic, meanings, sourceUrls=[]}){
+      const defs = [];
+      const examples = [];
+      if(Array.isArray(meanings)){
+        meanings.forEach(m=>{
+          const pos = m.partOfSpeech;
+          (m.definitions||[]).slice(0,3).forEach((d,i)=>{
+            defs.push(`<li><b>${pos}</b> — ${d.definition}</li>`);
+            if(d.example) examples.push(`• ${d.example}`);
+          });
+        });
+      }
+      return html`
+        <div class="kpis">
+          <div class="kpi"><div class="muted small">Word</div><div style="font-size:1.2rem; font-weight:800">${word}</div></div>
+          <div class="kpi"><div class="muted small">Pronunciation</div><div>${phonetic||'—'}</div></div>
+          <div class="kpi"><div class="muted small">Sources</div><div class="small">${sourceUrls.map(u=>`<a class="link" href="${u}" target="_blank" rel="noreferrer">Wiktionary</a>`).join(' ')||'—'}</div></div>
+        </div>
+        <h3>Definition</h3>
+        <ul>${defs.join('')}</ul>
+        ${examples.length? html`<h3>Examples</h3><p>${examples.join('<br>')}</p>`:''}
+      `;
+    }
+
+    function renderSynAnt({syn, ant}){
+      return html`
+        <h3>Synonyms</h3>
+        <div class="chips">${syn.slice(0,10).map(x=>`<span class="tag">${x.word}</span>`).join('') || '<span class="muted">—</span>'}</div>
+        <h3>Antonyms</h3>
+        <div class="chips">${ant.slice(0,10).map(x=>`<span class="tag">${x.word}</span>`).join('') || '<span class="muted">—</span>'}</div>
+      `;
+    }
+
+    function renderCollocations({jjb, trg}){
+      return html`
+        <h3>Collocations & Associations</h3>
+        <div class="chips">
+          ${trg.slice(0,14).map(x=>`<span class="tag">${x.word}</span>`).join('')}
+        </div>
+        ${jjb?.length? html`<div class="small muted" style="margin-top:6px">Common modifiers → ${jjb.slice(0,10).map(x=>x.word).join(', ')}</div>`:''}
+      `;
+    }
+
+    function makeParagraph(topic, defs=[], syns=[]) {
+      // Simple paragraph generator using available info (client-side, no paid API)
+      const t = topic.toLowerCase();
+      const keyDef = defs[0]?.definition || `an important idea often discussed in academic contexts`;
+      const s1 = syns.slice(0,3).map(s=>s.word).join(', ');
+      return `In IELTS writing and speaking, the term \"${topic}\" refers to ${keyDef}. Candidates often use this concept to justify arguments or evaluate outcomes. When developing examples, try to connect \"${topic}\" to real scenarios and explain causes and effects clearly. Alternatives like ${s1||'related terms'} may fit different tones, but accuracy and coherence matter more than variety. Aim to use the word naturally two or three times within a single, well‑structured paragraph.`;
+    }
+
+    function renderParagraph(para){
+      return html`<h3>Related Paragraph</h3><p>${para}</p>`;
+    }
+
+    function renderSentenceParaphrases(text){
+      // Lightweight heuristic paraphrases (banded levels)
+      const base = strip(text);
+      const band6 = base.replace(/\b(use|make|do|get|good|bad)\b/gi, m=>({use:'utilise', make:'produce', do:'perform', get:'obtain', good:'beneficial', bad:'harmful'}[m.toLowerCase()]||m));
+      const band7 = `It can be argued that ${base}`;
+      const band8 = `A compelling case can be made that ${base}, provided it is supported by precise evidence and clear reasoning.`;
+      return html`
+        <h3>Paraphrases (Sentence)</h3>
+        <p><b>Band 6:</b> ${band6}</p>
+        <p><b>Band 7:</b> ${band7}</p>
+        <p><b>Band 8:</b> ${band8}</p>
+      `;
+    }
+
+    // ===== Core Lookup =====
+    async function lookup(){
+      const q = queryEl.value.trim();
+      if(!q){queryEl.focus(); return}
+      resultsEl.innerHTML = '';
+      setStatus('Fetching definitions and examples…', true);
+
+      const sentence = isSentence(q);
+      try{
+        if(sentence){
+          // Try Wikipedia summary based on a key noun phrase (naive pick = longest word > 4)
+          const tokens = q.match(/[A-Za-z'-]+/g)||[];
+          const key = tokens.sort((a,b)=>b.length-a.length)[0] || q;
+          let para = '';
+          try{
+            const wiki = await fetchWikipedia(key);
+            para = wiki?.extract || '';
+          }catch{}
+          const paraphrases = renderSentenceParaphrases(q);
+          resultsEl.innerHTML += html`<div class="fade-in">${paraphrases}${para? renderParagraph(para): ''}</div>`;
+          setStatus('Done. Select any text to listen.');
+          return;
+        }
+
+        const [dict] = await fetchDictionary(q).catch(()=>[null]);
+        if(!dict){ throw new Error('No dictionary data found'); }
+        const synant = await fetchSynAnt(q);
+        const collocs = await fetchCollocations(q);
+
+        const defHtml = renderEntry(dict);
+        const synHtml = renderSynAnt(synant);
+        const colHtml = renderCollocations(collocs);
+        const para = makeParagraph(dict.word||q, dict.meanings?.[0]?.definitions||[], synant.syn||[]);
+
+        resultsEl.innerHTML = html`
+          <div class="fade-in">${defHtml}${synHtml}${colHtml}${renderParagraph(para)}</div>
+        `;
+        setStatus('Done. Select any text to listen.');
+      }catch(err){
+        console.error(err);
+        setStatus('Could not fetch complete data. Showing a quick paragraph…');
+        const para = makeParagraph(q);
+        resultsEl.innerHTML = html`<div class="fade-in">${renderParagraph(para)}</div>`;
+      }
+    }
+
+    $('#go').onclick = lookup;
+    $('#clear').onclick = ()=>{ queryEl.value=''; resultsEl.innerHTML=''; setStatus(''); queryEl.focus(); };
+    queryEl.addEventListener('keydown', e=>{ if(e.key==='Enter') lookup(); });
+
+    // ===== Sessions (localStorage) =====
+    const SKEY = 'ielts-vocab-sessions-v1';
+    const sessionsSel = $('#sessions');
+    const sessionName = $('#sessionName');
+    const sessionList = $('#sessionList');
+
+    function loadSessions(){
+      const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+      sessionsSel.innerHTML = Object.keys(data).map(k=>`<option value="${k}">${k}</option>`).join('');
+      renderSessionItems();
+    }
+
+    function renderSessionItems(){
+      const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+      const name = sessionsSel.value || Object.keys(data)[0];
+      if(!name){ sessionList.innerHTML = '<div class="muted small">No sessions yet.</div>'; return; }
+      const items = data[name]||[];
+      sessionList.innerHTML = items.map((it,idx)=> html`
+        <div class="item">
+          <div>
+            <div style="font-weight:700">${it.term}</div>
+            <div class="small muted">${new Date(it.ts).toLocaleString()}</div>
+          </div>
+          <div class="row">
+            <button class="btn secondary small" data-view="${idx}">View</button>
+            <button class="btn ghost small" data-remove="${idx}">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    $('#addSession').onclick = ()=>{
+      const name = sessionName.value.trim(); if(!name) return;
+      const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+      if(!data[name]) data[name]=[];
+      localStorage.setItem(SKEY, JSON.stringify(data));
+      sessionName.value=''; loadSessions();
+    }
+    $('#delSession').onclick = ()=>{
+      const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+      const name = sessionsSel.value; if(!name) return;
+      delete data[name]; localStorage.setItem(SKEY, JSON.stringify(data)); loadSessions();
+    }
+    $('#saveToSession').onclick = ()=>{
+      const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+      const name = sessionsSel.value || 'My Session';
+      if(!data[name]) data[name]=[];
+      const term = queryEl.value.trim() || '(untitled)';
+      data[name].push({term, html: resultsEl.innerHTML, ts: Date.now()});
+      localStorage.setItem(SKEY, JSON.stringify(data));
+      loadSessions();
+    }
+    sessionList.onclick = (e)=>{
+      const v = e.target.getAttribute('data-view');
+      const r = e.target.getAttribute('data-remove');
+      if(v!==null){
+        const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+        const name = sessionsSel.value; const item = data[name][+v];
+        resultsEl.innerHTML = item.html; setStatus('Loaded from session.');
+      }
+      if(r!==null){
+        const data = JSON.parse(localStorage.getItem(SKEY)||'{}');
+        const name = sessionsSel.value; data[name].splice(+r,1);
+        localStorage.setItem(SKEY, JSON.stringify(data)); renderSessionItems();
+      }
+    }
+
+    // ===== Export / Import =====
+    $('#exportBtn').onclick = ()=>{
+      const blob = new Blob([localStorage.getItem(SKEY)||'{}'], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ielts-vocab-sessions.json';
+      a.click();
+    }
+    $('#importBtn').onclick = ()=> $('#importFile').click();
+    $('#importFile').onchange = (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{ try{ localStorage.setItem(SKEY, reader.result); loadSessions(); }catch{} };
+      reader.readAsText(file);
+    }
+
+    // Init
+    loadSessions();
+
+    // Smooth micro-animations for buttons
+    document.body.addEventListener('pointerdown', (e)=>{
+      const b = e.target.closest('.btn'); if(!b) return;
+      b.animate([{transform:'translateY(0)'},{transform:'translateY(1px)'}],{duration:120});
+    });
+  </script>
+</body>
+</html>
